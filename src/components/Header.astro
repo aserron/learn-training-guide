@@ -1,0 +1,65 @@
+---
+import { withBase } from '../lib/taxonomy';
+
+interface Props {
+  totalCount?: number;
+  domainCount?: number;
+  showBackupControl?: boolean;
+}
+
+const { totalCount, domainCount, showBackupControl = false } = Astro.props;
+---
+
+<header class="site-header">
+  <div class="container header-inner">
+    <div class="brand-group">
+      <a href={withBase('/')} class="brand-link">
+        <span class="brand-mark" aria-hidden="true">#</span>
+        <span>LearnDir</span>
+      </a>
+      {
+        typeof totalCount === 'number' && typeof domainCount === 'number' && (
+          <span class="brand-meta">
+            {totalCount} resources / {domainCount} domains
+          </span>
+        )
+      }
+    </div>
+
+    <div class="header-actions">
+      {
+        showBackupControl && (
+          <button
+            type="button"
+            id="open-backup-dialog"
+            class="icon-btn"
+            aria-label="Backup or restore saved progress"
+          >
+            <span>Backup</span>
+          </button>
+        )
+      }
+
+      <button
+        type="button"
+        id="theme-toggle"
+        class="icon-btn"
+        aria-label="Switch to light theme"
+      >
+        <span class="theme-icon-dark" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="4"></circle>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+          </svg>
+        </span>
+        <span class="theme-icon-light" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path>
+          </svg>
+        </span>
+        <span class="theme-icon-dark">Light</span>
+        <span class="theme-icon-light">Dark</span>
+      </button>
+    </div>
+  </div>
+</header>

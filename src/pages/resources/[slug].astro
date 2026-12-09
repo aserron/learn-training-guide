@@ -1,0 +1,90 @@
+---
+import { getCollection, render, type CollectionEntry } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import {
+  DOMAIN_META,
+  RESOURCE_TYPE_LABELS,
+  DIFFICULTY_LABELS,
+  PRICING_LABELS,
+  BEST_FOR_LABELS,
+  withBase,
+} from '../../lib/taxonomy';
+
+export async function getStaticPaths() {
+  const resources = await getCollection('resources');
+  return resources.map((entry) => ({
+    params: { slug: entry.id },
+    props: { entry },
+  }));
+}
+
+interface Props {
+  entry: CollectionEntry<'resources'>;
+}
+
+const { entry } = Astro.props;
+const { data } = entry;
+const { Content } = await render(entry);
+const domainMeta = DOMAIN_META[data.domain];
+---
+
+<BaseLayout title={`${data.title} | LearnDir`} description={data.summary}>
+  <div class="detail-shell">
+    <a href={withBase('/')} class="back-link">&larr; Back to Directory</a>
+
+    <section class="detail-header">
+      <div class="card-domain">{domainMeta.label}</div>
+      <h1 class="detail-title">{data.title}</h1>
+      <p class="detail-summary">{data.summary}</p>
+
+      <div class="detail-actions">
+        <a
+          href={data.url}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="btn-link btn-link--primary"
+        >
+          Open {data.title}
+        </a>
+        <a href={withBase(`/?domain=${data.domain}`)} class="btn-link">
+          More in {domainMeta.shortLabel}
+        </a>
+      </div>
+
+      <dl class="detail-specs">
+        <div>
+          <dt>Type</dt>
+          <dd>{RESOURCE_TYPE_LABELS[data.resourceType]}</dd>
+        </div>
+        <div>
+          <dt>Difficulty</dt>
+          <dd>{DIFFICULTY_LABELS[data.difficulty]}</dd>
+        </div>
+        <div>
+          <dt>Pricing</dt>
+          <dd>{PRICING_LABELS[data.pricing]}</dd>
+        </div>
+        <div>
+          <dt>Best For</dt>
+          <dd>{data.bestFor.map((id) => BEST_FOR_LABELS[id]).join(', ')}</dd>
+        </div>
+        {
+          data.languages.length > 0 && (
+            <div>
+              <dt>Languages</dt>
+              <dd>{data.languages.join(', ')}</dd>
+            </div>
+          )
+        }
+        <div>
+          <dt>Last Verified</dt>
+          <dd>{data.lastVerified}</dd>
+        </div>
+      </dl>
+    </section>
+
+    <article class="notes-article" aria-label="Personal study notes">
+      <Content />
+    </article>
+  </div>
+</BaseLayout>

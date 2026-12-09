@@ -1,0 +1,21 @@
+# Build output
+dist/
+
+# Generated Astro types
+.astro/
+
+# Dependencies
+node_modules/
+
+# Logs
+npm-debug.log*
+pnpm-debug.log*
+
+# Environment variables
+.env
+.env.production
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+.vscode/

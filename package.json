@@ -1,0 +1,20 @@
+{
+  "name": "learndir",
+  "type": "module",
+  "version": "1.0.0",
+  "description": "Personal fullstack engineering learning directory powered by Astro and Markdown Content Collections.",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro check && astro build",
+    "preview": "astro preview",
+    "check": "astro check",
+    "new:resource": "node scripts/new-resource.mjs"
+  },
+  "dependencies": {
+    "astro": "^5.7.0"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.4",
+    "typescript": "^5.8.0"
+  }
+}

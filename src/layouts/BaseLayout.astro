@@ -1,0 +1,106 @@
+---
+import '../styles/global.css';
+import Header from '../components/Header.astro';
+
+interface Props {
+  title: string;
+  description?: string;
+  totalCount?: number;
+  domainCount?: number;
+  showBackupControl?: boolean;
+}
+
+const {
+  title,
+  description = 'Personal fullstack engineering learning directory for coding assessments, frontend machine coding, SQL drills, system design, and ops labs.',
+  totalCount,
+  domainCount,
+  showBackupControl = false,
+} = Astro.props;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={description} />
+    <meta name="color-scheme" content="dark" />
+    <script is:inline>
+      (function () {
+        try {
+          var saved = localStorage.getItem('learndir-color-scheme');
+          var scheme = saved === 'light' || saved === 'dark' ? saved : 'dark';
+          var meta = document.querySelector('meta[name="color-scheme"]');
+          if (meta) meta.setAttribute('content', scheme);
+        } catch (_e) {}
+      })();
+    </script>
+    <title>{title}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">Skip to content</a>
+
+    <Header
+      totalCount={totalCount}
+      domainCount={domainCount}
+      showBackupControl={showBackupControl}
+    />
+
+    <main id="main-content" class="container">
+      <slot />
+    </main>
+
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <span>LearnDir: personal fullstack engineering resource index.</span>
+        <span>Add a resource with <code>pnpm new:resource</code> or drop a Markdown file in <code>src/content/resources/</code>.</span>
+      </div>
+    </footer>
+
+    <script>
+      const STORAGE_KEY = 'learndir-color-scheme';
+      const meta = document.querySelector('meta[name="color-scheme"]');
+      const toggleBtn = document.getElementById('theme-toggle');
+
+      function applyScheme(scheme: 'light' | 'dark') {
+        if (meta) meta.setAttribute('content', scheme);
+        if (toggleBtn) {
+          toggleBtn.setAttribute(
+            'aria-label',
+            scheme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'
+          );
+        }
+      }
+
+      function currentScheme(): 'light' | 'dark' {
+        return meta?.getAttribute('content') === 'light' ? 'light' : 'dark';
+      }
+
+      applyScheme(currentScheme());
+
+      toggleBtn?.addEventListener('click', () => {
+        const next: 'light' | 'dark' = currentScheme() === 'dark' ? 'light' : 'dark';
+        applyScheme(next);
+        try {
+          localStorage.setItem(STORAGE_KEY, next);
+        } catch {
+          // Storage blocked; scheme still applied for current session.
+        }
+      });
+
+      window.addEventListener('storage', (event) => {
+        if (event.key === STORAGE_KEY) {
+          const val = event.newValue === 'light' ? 'light' : 'dark';
+          applyScheme(val);
+        }
+      });
+    </script>
+  </body>
+</html>

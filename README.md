@@ -1,0 +1,47 @@
+# LearnDir
+
+Personal fullstack engineering learning directory built with **Astro** and **Markdown Content Collections**.
+
+Browse, search, and filter curated platforms for coding assessments (HackerRank, HackerEarth, Codility, CodeSignal), frontend machine coding, SQL/database drills, system design, and DevOps/security labs, with dedicated Markdown pages for personal study notes.
+
+## Local Development
+
+```powershell
+pnpm install
+pnpm dev
+```
+
+Open `http://localhost:4321`.
+
+### Validate & Build Static Site
+
+```powershell
+pnpm check   # Validates TypeScript and all Markdown frontmatter against the Zod schema
+pnpm build   # Runs astro check + builds static HTML/CSS/JS into dist/
+pnpm preview # Serves the built dist/ folder locally
+```
+
+## Adding or Editing Resources
+
+Every resource is a Markdown file in `src/content/resources/<slug>.md`:
+- **Frontmatter** holds structured, schema-validated metadata (`title`, `url`, `summary`, `domain`, `resourceType`, `difficulty`, `pricing`, `topics`, `languages`, `bestFor`, `featured`, `lastVerified`).
+- **Markdown body** holds your personal notes, starting tracks, and reminders, rendered at `/resources/<slug>/`.
+
+To scaffold a new resource interactively:
+
+```powershell
+pnpm new:resource
+```
+
+## Deployment
+
+`pnpm build` produces a 100% static `dist/` folder with zero server runtime required.
+
+### Option 1: GitHub Pages (`https://aserron.github.io/learn-training-guide/`)
+1. Push this repo to `github.com/aserron/learn-training-guide` (`main` branch).
+2. Go to **Settings > Pages** and set **Source** to **GitHub Actions** (note: GitHub Pages on a private repository requires GitHub Pro/Team/Enterprise).
+3. The included `.github/workflows/deploy.yml` builds and publishes automatically on every push to `main`.
+
+### Option 2: Custom Domain or Own Hosting
+- Run `pnpm build` (defaults to `ASTRO_BASE=/`) and upload `dist/` to your hosting's `public_html` or subdomain root (no Node.js or PHP runtime needed).
+- Or point a `CNAME` record from your DNS to `aserron.github.io` and update `ASTRO_SITE` / `ASTRO_BASE` in `.github/workflows/deploy.yml`.

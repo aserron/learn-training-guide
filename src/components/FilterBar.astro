@@ -1,0 +1,135 @@
+---
+import {
+  DOMAIN_META,
+  RESOURCE_TYPE_LABELS,
+  DIFFICULTY_LABELS,
+  PRICING_LABELS,
+  PREP_PRESETS,
+  type DomainId,
+} from '../lib/taxonomy';
+
+interface Props {
+  totalCount: number;
+  domainCounts: Record<DomainId, number>;
+}
+
+const { totalCount, domainCounts } = Astro.props;
+const domainEntries = Object.entries(DOMAIN_META) as [DomainId, (typeof DOMAIN_META)[DomainId]][];
+---
+
+<section class="controls-panel" aria-label="Search and filter learning resources">
+  <div class="search-row">
+    <div class="search-wrap">
+      <label for="resource-search" class="sr-only">Search resources, topics, or languages</label>
+      <span class="search-icon" aria-hidden="true">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="11" cy="11" r="8"></circle>
+          <path d="m21 21-4.3-4.3"></path>
+        </svg>
+      </span>
+      <input
+        id="resource-search"
+        type="search"
+        class="search-input"
+        placeholder="Search platforms, topics, languages (e.g. sql, react, codility, linux)..."
+        autocomplete="off"
+      />
+      <button type="button" id="search-clear" class="search-clear" aria-label="Clear search">
+        Clear
+      </button>
+      <kbd class="search-kbd" aria-hidden="true">/</kbd>
+    </div>
+  </div>
+
+  <div class="presets-row" role="group" aria-label="Quick prep presets">
+    <span class="presets-label">Presets:</span>
+    {
+      PREP_PRESETS.map((preset) => (
+        <button
+          type="button"
+          class="preset-btn"
+          data-preset={preset.id}
+          data-preset-domain={preset.filters.domain ?? ''}
+          data-preset-bestfor={preset.filters.bestFor ?? ''}
+          data-preset-pricing={preset.filters.pricing ?? ''}
+          data-preset-type={preset.filters.resourceType ?? ''}
+          aria-pressed="false"
+          title={preset.description}
+        >
+          {preset.label}
+        </button>
+      ))
+    }
+  </div>
+
+  <div class="domain-tabs" role="group" aria-label="Filter by engineering domain">
+    <button type="button" class="domain-tab" data-domain="" aria-pressed="true">
+      <span>All Domains</span>
+      <span class="domain-count">{totalCount}</span>
+    </button>
+    {
+      domainEntries.map(([id, meta]) => (
+        <button type="button" class="domain-tab" data-domain={id} aria-pressed="false">
+          <span>{meta.shortLabel}</span>
+          <span class="domain-count">{domainCounts[id] ?? 0}</span>
+        </button>
+      ))
+    }
+  </div>
+
+  <div class="facets-row">
+    <div class="facet-field">
+      <label for="filter-type">Resource Type</label>
+      <select id="filter-type" class="facet-select">
+        <option value="">All types</option>
+        {
+          Object.entries(RESOURCE_TYPE_LABELS).map(([id, label]) => (
+            <option value={id}>{label}</option>
+          ))
+        }
+      </select>
+    </div>
+
+    <div class="facet-field">
+      <label for="filter-difficulty">Difficulty</label>
+      <select id="filter-difficulty" class="facet-select">
+        <option value="">Any difficulty</option>
+        {
+          Object.entries(DIFFICULTY_LABELS).map(([id, label]) => (
+            <option value={id}>{label}</option>
+          ))
+        }
+      </select>
+    </div>
+
+    <div class="facet-field">
+      <label for="filter-pricing">Pricing</label>
+      <select id="filter-pricing" class="facet-select">
+        <option value="">All pricing</option>
+        {
+          Object.entries(PRICING_LABELS).map(([id, label]) => (
+            <option value={id}>{label}</option>
+          ))
+        }
+      </select>
+    </div>
+
+    <div class="facet-field">
+      <label for="filter-status">My Status</label>
+      <select id="filter-status" class="facet-select">
+        <option value="">Any status</option>
+        <option value="to-try">To Try</option>
+        <option value="in-progress">In Progress</option>
+        <option value="practiced">Practiced</option>
+      </select>
+    </div>
+
+    <div class="facet-actions">
+      <button type="button" id="filter-saved" class="saved-toggle" aria-pressed="false">
+        <span>Saved only</span>
+        <span id="saved-count" class="domain-count">(0)</span>
+      </button>
+      <button type="button" id="reset-filters" class="reset-btn">Reset</button>
+    </div>
+  </div>
+</section>

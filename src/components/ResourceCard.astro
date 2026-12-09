@@ -1,0 +1,105 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import {
+  DOMAIN_META,
+  RESOURCE_TYPE_LABELS,
+  DIFFICULTY_LABELS,
+  PRICING_LABELS,
+  withBase,
+} from '../lib/taxonomy';
+
+interface Props {
+  entry: CollectionEntry<'resources'>;
+}
+
+const { entry } = Astro.props;
+const { data, id } = entry;
+const domainMeta = DOMAIN_META[data.domain];
+const searchIndex = [
+  data.title,
+  data.summary,
+  domainMeta.label,
+  RESOURCE_TYPE_LABELS[data.resourceType],
+  ...data.topics,
+  ...data.languages,
+  ...data.bestFor,
+]
+  .join(' ')
+  .toLowerCase();
+---
+
+<article
+  class="resource-card"
+  data-resource-card
+  data-slug={id}
+  data-domain={data.domain}
+  data-type={data.resourceType}
+  data-difficulty={data.difficulty}
+  data-pricing={data.pricing}
+  data-bestfor={data.bestFor.join(',')}
+  data-search={searchIndex}
+>
+  <div class="card-top">
+    <div>
+      <div class="card-domain">{domainMeta.label}</div>
+      <h2 class="card-title">
+        <a href={data.url} target="_blank" rel="noopener noreferrer">{data.title}</a>
+      </h2>
+    </div>
+
+    <button
+      type="button"
+      class="bookmark-btn"
+      data-bookmark-btn={id}
+      aria-pressed="false"
+      aria-label={`Bookmark ${data.title}`}
+      title="Save to bookmarks"
+    >
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"></path>
+      </svg>
+    </button>
+  </div>
+
+  <p class="card-summary">{data.summary}</p>
+
+  <div class="card-meta-row">
+    <span class="meta-chip">{RESOURCE_TYPE_LABELS[data.resourceType]}</span>
+    <span class="meta-chip">{DIFFICULTY_LABELS[data.difficulty]}</span>
+    <span class:list={['meta-chip', data.pricing === 'free' && 'meta-chip--free']}>
+      {PRICING_LABELS[data.pricing]}
+    </span>
+  </div>
+
+  <div class="card-topics" aria-label="Topics">
+    {
+      data.topics.slice(0, 5).map((topic) => (
+        <button type="button" class="topic-tag" data-topic-chip={topic}>
+          #{topic}
+        </button>
+      ))
+    }
+  </div>
+
+  <div class="card-footer">
+    <label class="sr-only" for={`status-${id}`}>Study status for {data.title}</label>
+    <select id={`status-${id}`} class="status-select" data-status-select={id} data-state="">
+      <option value="">Status: None</option>
+      <option value="to-try">To Try</option>
+      <option value="in-progress">In Progress</option>
+      <option value="practiced">Practiced</option>
+    </select>
+
+    <div class="card-links">
+      <a href={withBase(`/resources/${id}/`)} class="btn-link">Notes</a>
+      <a
+        href={data.url}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="btn-link btn-link--primary"
+      >
+        Open
+      </a>
+    </div>
+  </div>
+</article>

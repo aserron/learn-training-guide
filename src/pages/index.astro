@@ -1,0 +1,101 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import FilterBar from '../components/FilterBar.astro';
+import ResourceCard from '../components/ResourceCard.astro';
+import { DOMAIN_META, type DomainId } from '../lib/taxonomy';
+
+const allResources = await getCollection('resources');
+
+// Sort featured first, then alphabetically by title
+const resources = allResources.sort((a, b) => {
+  if (a.data.featured !== b.data.featured) {
+    return a.data.featured ? -1 : 1;
+  }
+  return a.data.title.localeCompare(b.data.title);
+});
+
+const domainCounts = Object.keys(DOMAIN_META).reduce(
+  (acc, key) => {
+    acc[key as DomainId] = 0;
+    return acc;
+  },
+  {} as Record<DomainId, number>
+);
+
+for (const item of resources) {
+  domainCounts[item.data.domain] = (domainCounts[item.data.domain] ?? 0) + 1;
+}
+
+const totalDomains = Object.keys(DOMAIN_META).length;
+---
+
+<BaseLayout
+  title="LearnDir: Fullstack Engineering Resource Directory"
+  totalCount={resources.length}
+  domainCount={totalDomains}
+  showBackupControl={true}
+>
+  <section class="directory-intro">
+    <h1 class="directory-title">Fullstack Engineering Learning Directory</h1>
+    <p class="directory-subtitle">
+      Curated practice platforms, assessment sandboxes, and technical references for coding challenges,
+      frontend machine coding, SQL drills, system design, and production debugging.
+    </p>
+  </section>
+
+  <FilterBar totalCount={resources.length} domainCounts={domainCounts} />
+
+  <div class="results-bar" aria-live="polite">
+    <span class="results-count">
+      Showing <strong id="visible-count">{resources.length}</strong> of
+      <strong id="total-count">{resources.length}</strong> resources
+    </span>
+    <span>Click any <code>#topic</code> tag to filter instantly.</span>
+  </div>
+
+  <section class="resource-grid" aria-label="Learning resources">
+    {resources.map((entry) => <ResourceCard entry={entry} />)}
+  </section>
+
+  <section id="empty-state" class="empty-state" hidden>
+    <h2>No resources match these filters</h2>
+    <p>Try clearing a facet filter, switching domains, or resetting your search query.</p>
+    <button type="button" id="empty-reset-btn" class="btn-link btn-link--primary">
+      Reset all filters
+    </button>
+  </section>
+
+  <dialog id="backup-dialog" aria-labelledby="backup-dialog-title" closedby="any">
+    <div class="dialog-body">
+      <div class="dialog-header">
+        <h1 id="backup-dialog-title" class="dialog-title">Backup &amp; Restore Progress</h1>
+        <form method="dialog">
+          <button type="submit" class="btn-link" aria-label="Close dialog">Close</button>
+        </form>
+      </div>
+
+      <p class="dialog-copy">
+        Bookmarks and study statuses are stored locally in this browser. Copy the JSON below to back them up,
+        or paste a saved backup and click Import.
+      </p>
+
+      <label for="backup-json" class="sr-only">Bookmarks and status JSON</label>
+      <textarea id="backup-json" class="dialog-textarea" spellcheck="false"></textarea>
+
+      <p id="backup-feedback" class="dialog-feedback" aria-live="polite"></p>
+
+      <div class="dialog-footer">
+        <button type="button" id="copy-backup-btn" class="btn-link" autofocus>Copy JSON</button>
+        <button type="button" id="import-backup-btn" class="btn-link btn-link--primary">
+          Import JSON
+        </button>
+      </div>
+    </div>
+  </dialog>
+
+  <script>
+    import { initDirectory } from '../scripts/directory';
+    initDirectory();
+  </script>
+</BaseLayout>
