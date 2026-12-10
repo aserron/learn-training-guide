@@ -2,6 +2,7 @@
   "name": "learndir",
   "type": "module",
   "version": "1.0.0",
+  "packageManager": "pnpm@12.16.1",
   "description": "Personal fullstack engineering learning directory powered by Astro and Markdown Content Collections.",
   "scripts": {
     "dev": "astro dev",
