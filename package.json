@@ -9,6 +9,7 @@
     "preview": "astro preview",
     "check": "node scripts/validate-resources.mjs && astro check",
     "validate:resources": "node scripts/validate-resources.mjs",
+    "ingest:resources": "node scripts/ingest-resources.mjs",
     "new:resource": "node scripts/new-resource.mjs"
   },
   "dependencies": {

@@ -38,6 +38,7 @@ pnpm new:resource
 ## Scripts & Ingested Data
 
 - `scripts/new-resource.mjs` (`pnpm new:resource`): Interactive CLI to scaffold a new resource Markdown file.
+- `scripts/ingest-resources.mjs` (`pnpm ingest:resources <file.json> [--dry-run]`): Batch-ingests enriched JSON resource entries into `src/content/resources/*.md`, skipping canonical URL duplicates while allowing distinct page links on the same host.
 - `scripts/validate-resources.mjs` (`pnpm validate:resources`): Validates all resources in `src/content/resources/` for canonical URL uniqueness, allowed taxonomy enums, summary length bounds, and required Markdown headings. Automatically executed as part of `pnpm check` and `pnpm build`.
 - `data/`: Stores structured copies of ingested external sources (such as exported sheets or curated lists) alongside provenance metadata. See [data/README.md](./data/README.md).
 
