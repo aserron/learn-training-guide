@@ -45,3 +45,7 @@ pnpm new:resource
 ### Option 2: Custom Domain or Own Hosting
 - Run `pnpm build` (defaults to `ASTRO_BASE=/`) and upload `dist/` to your hosting's `public_html` or subdomain root (no Node.js or PHP runtime needed).
 - Or point a `CNAME` record from your DNS to `aserron.github.io` and update `ASTRO_SITE` / `ASTRO_BASE` in `.github/workflows/deploy.yml`.
+
+## Documentation
+
+- [Plan & Walkthrough Archive](./docs/plan-walkthroughs/README.md): Dated pairs of notable implementation plans and verification walkthroughs (`docs/plan-walkthroughs/YYYY-MM-DD-<topic-slug>/`).
