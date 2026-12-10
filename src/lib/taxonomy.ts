@@ -60,11 +60,42 @@ export const DOMAIN_META: Record<DomainId, { label: string; shortLabel: string; 
 };
 
 export const RESOURCE_TYPE_LABELS: Record<ResourceTypeId, string> = {
-  'assessment-platform': 'Assessment Platform',
+  'assessment-platform': 'Assessment & Competition',
   'interactive-drill': 'Interactive Drill',
   'project-challenge': 'Project Challenge',
   'sandbox-lab': 'Sandbox Lab',
   'guide-reference': 'Guide / Reference',
+};
+
+export const RESOURCE_TYPE_META: Record<
+  ResourceTypeId,
+  { label: string; groupTitle: string; description: string }
+> = {
+  'assessment-platform': {
+    label: 'Assessment & Competition',
+    groupTitle: 'Assessments & Competitions',
+    description: 'Timed coding tests, company screening platforms, and competitive problem sets.',
+  },
+  'interactive-drill': {
+    label: 'Interactive Drill',
+    groupTitle: 'Interactive Drills',
+    description: 'Browser-based exercises, SQL/Git/CSS drills, and daily pattern practice.',
+  },
+  'project-challenge': {
+    label: 'Project Challenge',
+    groupTitle: 'Project Challenges',
+    description: 'End-to-end builds, UI specs, and systems-from-scratch courses.',
+  },
+  'sandbox-lab': {
+    label: 'Sandbox Lab',
+    groupTitle: 'Sandbox Labs',
+    description: 'Live Linux, Kubernetes, cloud, and security environments for real debugging.',
+  },
+  'guide-reference': {
+    label: 'Guide / Reference',
+    groupTitle: 'Guides & References',
+    description: 'Official documentation, deep handbooks, architecture patterns, and standards.',
+  },
 };
 
 export const DIFFICULTY_LABELS: Record<DifficultyId, string> = {

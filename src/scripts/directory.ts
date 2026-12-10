@@ -1,4 +1,7 @@
+import { DOMAIN_META, RESOURCE_TYPE_META, type DomainId, type ResourceTypeId } from '../lib/taxonomy';
+
 type StudyStatus = '' | 'to-try' | 'in-progress' | 'practiced';
+type GroupMode = 'type' | 'domain' | 'none';
 
 interface UserState {
   bookmarks: string[];
@@ -15,9 +18,34 @@ interface FilterState {
   status: string;
   saved: boolean;
   preset: string;
+  group: GroupMode;
 }
 
 const USER_STATE_KEY = 'learndir-user-state';
+const GROUP_MODE_KEY = 'learndir-group-mode';
+
+function isGroupMode(value: string | null): value is GroupMode {
+  return value === 'type' || value === 'domain' || value === 'none';
+}
+
+function loadGroupMode(urlParam: string | null): GroupMode {
+  if (isGroupMode(urlParam)) return urlParam;
+  try {
+    const stored = localStorage.getItem(GROUP_MODE_KEY);
+    if (isGroupMode(stored)) return stored;
+  } catch {
+    // Ignore storage access errors.
+  }
+  return 'type';
+}
+
+function saveGroupMode(mode: GroupMode): void {
+  try {
+    localStorage.setItem(GROUP_MODE_KEY, mode);
+  } catch {
+    // Ignore storage access errors.
+  }
+}
 
 function loadUserState(): UserState {
   try {
@@ -66,9 +94,12 @@ export function initDirectory(): void {
   const emptyState = document.getElementById('empty-state');
   const visibleCountEl = document.getElementById('visible-count');
   const totalCountEl = document.getElementById('total-count');
+  const flatGrid = document.getElementById('flat-grid');
+  const groupedContainer = document.getElementById('grouped-container');
 
   const domainTabs = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-domain]'));
   const presetBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-preset]'));
+  const groupBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-group-mode]'));
   const topicChips = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-topic-chip]'));
   const bookmarkBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-bookmark-btn]'));
   const statusSelects = Array.from(document.querySelectorAll<HTMLSelectElement>('[data-status-select]'));
@@ -86,7 +117,122 @@ export function initDirectory(): void {
     status: params.get('status') ?? '',
     saved: params.get('saved') === '1',
     preset: params.get('preset') ?? '',
+    group: loadGroupMode(params.get('group')),
   };
+
+  let renderedGroupMode: GroupMode | null = null;
+  let groupSections: Array<{
+    key: string;
+    details: HTMLDetailsElement;
+    countEl: HTMLElement;
+    cards: HTMLElement[];
+  }> = [];
+
+  function mountGroupLayout(mode: GroupMode): void {
+    if (renderedGroupMode === mode) return;
+    renderedGroupMode = mode;
+
+    if (mode === 'none' || !groupedContainer || !flatGrid) {
+      if (flatGrid) {
+        const frag = document.createDocumentFragment();
+        for (const card of cards) frag.appendChild(card);
+        flatGrid.appendChild(frag);
+        flatGrid.hidden = false;
+      }
+      if (groupedContainer) {
+        groupedContainer.innerHTML = '';
+        groupedContainer.hidden = true;
+      }
+      groupSections = [];
+      return;
+    }
+
+    const definitions =
+      mode === 'type'
+        ? (Object.entries(RESOURCE_TYPE_META) as [ResourceTypeId, (typeof RESOURCE_TYPE_META)[ResourceTypeId]][]).map(
+            ([key, meta]) => ({ key, title: meta.groupTitle, description: meta.description })
+          )
+        : (Object.entries(DOMAIN_META) as [DomainId, (typeof DOMAIN_META)[DomainId]][]).map(([key, meta]) => ({
+            key,
+            title: meta.label,
+            description: meta.description,
+          }));
+
+    const buckets = new Map<string, HTMLElement[]>();
+    for (const def of definitions) buckets.set(def.key, []);
+
+    for (const card of cards) {
+      const key = mode === 'type' ? (card.dataset.type ?? '') : (card.dataset.domain ?? '');
+      const list = buckets.get(key);
+      if (list) list.push(card);
+    }
+
+    groupedContainer.innerHTML = '';
+    groupSections = [];
+    const containerFrag = document.createDocumentFragment();
+
+    for (const def of definitions) {
+      const groupCards = buckets.get(def.key) ?? [];
+      if (groupCards.length === 0) continue;
+
+      const details = document.createElement('details');
+      details.className = 'resource-group';
+      details.open = true;
+      details.dataset.groupKey = def.key;
+
+      const summary = document.createElement('summary');
+      summary.className = 'resource-group-header';
+
+      const headingWrap = document.createElement('div');
+      headingWrap.className = 'resource-group-heading';
+
+      const chevron = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+      chevron.setAttribute('width', '16');
+      chevron.setAttribute('height', '16');
+      chevron.setAttribute('viewBox', '0 0 24 24');
+      chevron.setAttribute('fill', 'none');
+      chevron.setAttribute('stroke', 'currentColor');
+      chevron.setAttribute('stroke-width', '2');
+      chevron.setAttribute('stroke-linecap', 'round');
+      chevron.setAttribute('stroke-linejoin', 'round');
+      chevron.setAttribute('aria-hidden', 'true');
+      chevron.classList.add('resource-group-chevron');
+      const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+      path.setAttribute('d', 'm9 18 6-6-6-6');
+      chevron.appendChild(path);
+
+      const textWrap = document.createElement('div');
+      const titleEl = document.createElement('h2');
+      titleEl.className = 'resource-group-title';
+      titleEl.textContent = def.title;
+
+      const descEl = document.createElement('p');
+      descEl.className = 'resource-group-desc';
+      descEl.textContent = def.description;
+
+      textWrap.append(titleEl, descEl);
+      headingWrap.append(chevron, textWrap);
+
+      const countEl = document.createElement('span');
+      countEl.className = 'resource-group-count';
+
+      summary.append(headingWrap, countEl);
+
+      const grid = document.createElement('div');
+      grid.className = 'resource-group-grid';
+      const gridFrag = document.createDocumentFragment();
+      for (const card of groupCards) gridFrag.appendChild(card);
+      grid.appendChild(gridFrag);
+
+      details.append(summary, grid);
+      containerFrag.appendChild(details);
+      groupSections.push({ key: def.key, details, countEl, cards: groupCards });
+    }
+
+    groupedContainer.appendChild(containerFrag);
+    flatGrid.hidden = true;
+    groupedContainer.hidden = false;
+  }
 
   function syncUrl(): void {
     const next = new URLSearchParams();
@@ -99,6 +245,7 @@ export function initDirectory(): void {
     if (filters.status) next.set('status', filters.status);
     if (filters.saved) next.set('saved', '1');
     if (filters.preset) next.set('preset', filters.preset);
+    if (filters.group !== 'type') next.set('group', filters.group);
 
     const qs = next.toString();
     const target = qs ? `${window.location.pathname}?${qs}` : window.location.pathname;
@@ -147,9 +294,15 @@ export function initDirectory(): void {
     for (const btn of presetBtns) {
       btn.setAttribute('aria-pressed', (btn.dataset.preset ?? '') === filters.preset ? 'true' : 'false');
     }
+
+    for (const btn of groupBtns) {
+      btn.setAttribute('aria-pressed', (btn.dataset.groupMode ?? '') === filters.group ? 'true' : 'false');
+    }
   }
 
   function applyFilters(): void {
+    mountGroupLayout(filters.group);
+
     const queryTerms = filters.q.trim().toLowerCase().split(/\s+/).filter(Boolean);
     const bookmarkSet = new Set(userState.bookmarks);
     let visible = 0;
@@ -187,6 +340,23 @@ export function initDirectory(): void {
 
       card.hidden = !match;
       if (match) visible += 1;
+    }
+
+    if (filters.group !== 'none' && groupedContainer) {
+      for (const section of groupSections) {
+        let groupVisible = 0;
+        for (const card of section.cards) {
+          if (!card.hidden) groupVisible += 1;
+        }
+        section.details.hidden = groupVisible === 0;
+        section.countEl.textContent =
+          groupVisible === section.cards.length
+            ? `${groupVisible}`
+            : `${groupVisible} / ${section.cards.length}`;
+      }
+      groupedContainer.hidden = visible === 0;
+    } else if (flatGrid) {
+      flatGrid.hidden = visible === 0;
     }
 
     if (visibleCountEl) visibleCountEl.textContent = String(visible);
@@ -282,6 +452,17 @@ export function initDirectory(): void {
 
   resetBtn?.addEventListener('click', resetAllFilters);
   emptyResetBtn?.addEventListener('click', resetAllFilters);
+
+  // Grouping mode switcher (By Type / By Domain / Flat Grid)
+  for (const btn of groupBtns) {
+    btn.addEventListener('click', () => {
+      const mode = btn.dataset.groupMode ?? null;
+      if (!isGroupMode(mode) || filters.group === mode) return;
+      filters.group = mode;
+      saveGroupMode(mode);
+      applyFilters();
+    });
+  }
 
   // Clicking a topic tag filters by that topic
   for (const chip of topicChips) {

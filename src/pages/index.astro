@@ -46,15 +46,31 @@ const totalDomains = Object.keys(DOMAIN_META).length;
 
   <FilterBar totalCount={resources.length} domainCounts={domainCounts} />
 
-  <div class="results-bar" aria-live="polite">
-    <span class="results-count">
+  <div class="results-bar">
+    <span class="results-count" aria-live="polite">
       Showing <strong id="visible-count">{resources.length}</strong> of
       <strong id="total-count">{resources.length}</strong> resources
     </span>
-    <span>Click any <code>#topic</code> tag to filter instantly.</span>
+
+    <div class="results-controls">
+      <div class="group-switcher" role="group" aria-label="Group resources">
+        <span class="group-switcher-label">Group:</span>
+        <button type="button" class="group-btn" data-group-mode="type" aria-pressed="true">
+          By Type
+        </button>
+        <button type="button" class="group-btn" data-group-mode="domain" aria-pressed="false">
+          By Domain
+        </button>
+        <button type="button" class="group-btn" data-group-mode="none" aria-pressed="false">
+          Flat Grid
+        </button>
+      </div>
+    </div>
   </div>
 
-  <section class="resource-grid" aria-label="Learning resources">
+  <div id="grouped-container" class="grouped-container" hidden></div>
+
+  <section id="flat-grid" class="resource-grid" aria-label="Learning resources">
     {resources.map((entry) => <ResourceCard entry={entry} />)}
   </section>
 
