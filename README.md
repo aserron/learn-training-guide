@@ -16,9 +16,10 @@ Open `http://localhost:4321`.
 ### Validate & Build Static Site
 
 ```powershell
-pnpm check   # Validates TypeScript and all Markdown frontmatter against the Zod schema
-pnpm build   # Runs astro check + builds static HTML/CSS/JS into dist/
-pnpm preview # Serves the built dist/ folder locally
+pnpm validate:resources # Checks unique canonical URLs, schema enums, summary limits, and Markdown sections
+pnpm check              # Runs resource validation + astro check (TypeScript & Zod frontmatter schema)
+pnpm build              # Runs pnpm check + builds static HTML/CSS/JS into dist/
+pnpm preview            # Serves the built dist/ folder locally
 ```
 
 ## Adding or Editing Resources
@@ -26,12 +27,19 @@ pnpm preview # Serves the built dist/ folder locally
 Every resource is a Markdown file in `src/content/resources/<slug>.md`:
 - **Frontmatter** holds structured, schema-validated metadata (`title`, `url`, `summary`, `domain`, `resourceType`, `difficulty`, `pricing`, `topics`, `languages`, `bestFor`, `featured`, `lastVerified`).
 - **Markdown body** holds your personal notes, starting tracks, and reminders, rendered at `/resources/<slug>/`.
+- **URL identity**: Each resource is uniquely identified by its canonical URL (`scripts/validate-resources.mjs`). Distinct page links on the same domain are allowed as separate entries.
 
 To scaffold a new resource interactively:
 
 ```powershell
 pnpm new:resource
 ```
+
+## Scripts & Ingested Data
+
+- `scripts/new-resource.mjs` (`pnpm new:resource`): Interactive CLI to scaffold a new resource Markdown file.
+- `scripts/validate-resources.mjs` (`pnpm validate:resources`): Validates all resources in `src/content/resources/` for canonical URL uniqueness, allowed taxonomy enums, summary length bounds, and required Markdown headings. Automatically executed as part of `pnpm check` and `pnpm build`.
+- `data/`: Stores structured copies of ingested external sources (such as exported sheets or curated lists) alongside provenance metadata. See [data/README.md](./data/README.md).
 
 ## Deployment
 

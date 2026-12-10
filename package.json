@@ -5,9 +5,10 @@
   "description": "Personal fullstack engineering learning directory powered by Astro and Markdown Content Collections.",
   "scripts": {
     "dev": "astro dev",
-    "build": "astro check && astro build",
+    "build": "pnpm run check && astro build",
     "preview": "astro preview",
-    "check": "astro check",
+    "check": "node scripts/validate-resources.mjs && astro check",
+    "validate:resources": "node scripts/validate-resources.mjs",
     "new:resource": "node scripts/new-resource.mjs"
   },
   "dependencies": {
